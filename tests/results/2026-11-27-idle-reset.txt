@@ -1,0 +1,7 @@
+Test: zero-movement SendInput (MOUSEEVENTF_MOVE dx=0 dy=0) resets GetLastInputInfo idle timer
+Date: 2026-11-27  Host: local dev machine (Windows 11 Pro 10.0.26200)
+Method: sleep 6 s, read idle, SendInput, wait 200 ms, read idle. 3 trials.
+trial 0 : idle before=36375ms sendinput=1 idle after=218ms
+trial 1 : idle before=6234ms sendinput=1 idle after=203ms
+trial 2 : idle before=6203ms sendinput=1 idle after=78ms
+Result: PASS (3/3). Observed behavior.
