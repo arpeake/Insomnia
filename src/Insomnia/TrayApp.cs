@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using System.Reflection;
 using Timer = System.Windows.Forms.Timer;
 
@@ -30,7 +29,7 @@ internal sealed class TrayApp : ApplicationContext
     public TrayApp()
     {
         _settings = Settings.Load();
-        _settings.SyncAutostart();
+        _settings.SyncAutostart(adoptExisting: true);
 
         _iconLit = IconFactory.Create(true);
         _iconDim = IconFactory.Create(false);
@@ -231,43 +230,20 @@ internal sealed class StatusForm : Form
 
 internal static class IconFactory
 {
-    /// <summary>Crescent moon: gold when lit, gray when dim.</summary>
+    /// <summary>Loads the embedded eye icon (open when lit, closed when dim) at the tray size for the current DPI.</summary>
     public static Icon Create(bool lit)
     {
-        using var bmp = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bmp))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Color.Transparent);
-
-            using var path = new GraphicsPath();
-            path.AddEllipse(4, 4, 24, 24);
-            using var cut = new GraphicsPath();
-            cut.AddEllipse(11, 1, 22, 22);
-            using var moon = new Region(path);
-            moon.Exclude(cut);
-
-            Color fill = lit ? Color.FromArgb(255, 245, 190, 40) : Color.FromArgb(255, 110, 110, 110);
-            using var brush = new SolidBrush(fill);
-            g.FillRegion(brush, moon);
-
-            if (lit)
-            {
-                using var star = new SolidBrush(Color.FromArgb(255, 255, 235, 140));
-                g.FillEllipse(star, 21, 18, 4, 4);
-                g.FillEllipse(star, 24, 8, 3, 3);
-            }
-        }
-
-        IntPtr h = bmp.GetHicon();
+        string name = lit ? "Insomnia.active.ico" : "Insomnia.paused.ico";
         try
         {
-            using Icon temp = Icon.FromHandle(h);
-            return (Icon)temp.Clone();
+            using Stream? stream = typeof(IconFactory).Assembly.GetManifestResourceStream(name);
+            if (stream == null) throw new FileNotFoundException("Embedded icon not found", name);
+            return new Icon(stream, SystemInformation.SmallIconSize);
         }
-        finally
+        catch (Exception ex)
         {
-            NativeMethods.DestroyIcon(h);
+            Log.Error($"Could not load icon {name}; using default", ex);
+            return (Icon)SystemIcons.Application.Clone();
         }
     }
 }

@@ -41,13 +41,13 @@ Still to verify: PuTTY with mouse reporting on, idle past the threshold, confirm
 | Item | Detail |
 |---|---|
 | UI | Tray icon only. No main window. |
-| Icon states | Lit = active, dim = paused |
+| Icon states | Open gold eye on navy = active; closed eye on gray = paused. Same eye is the exe icon. Source: assets/insomnia.ico, assets/insomnia-paused.ico, built by tools/Build-Icons.ps1 |
 | Left click | Toggle active / paused |
 | Right-click menu | Active (check) / Pause for 15 min / 1 hr / 4 hr / Until stopped / Keep display on (check) / Mouse nudge fallback (check) / Start with Windows (check) / Status... / Exit |
 | Status dialog | Current state, last nudge time, nudge count, idle seconds, power request active yes/no |
 | Settings | `%APPDATA%\Insomnia\settings.json` - idle threshold, check interval, layer toggles, autostart |
 | Log | `%APPDATA%\Insomnia\insomnia.log` - start/stop, state changes, each nudge with timestamp. Rolls at 1 MB, keeps 3. |
-| Autostart | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value. No admin rights. |
+| Autostart | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` value. No admin rights. An existing entry found at startup is kept and turns the setting on. |
 | Single instance | Named mutex `Local\Insomnia`. Second launch shows a message box and exits. |
 | Exit / crash | Clears execution state on exit. Windows also drops the request automatically when the process ends. |
 | Session lock / RDP disconnect | Listens for `WTS_SESSION_LOCK`; stops nudging while locked (nudging a locked session does nothing useful). Resumes on unlock. |
@@ -75,7 +75,9 @@ Insomnia/
   src/Insomnia/
     Insomnia.csproj
     Program.cs          entry, single-instance mutex
-    TrayApp.cs          NotifyIcon, menu, status dialog, icons drawn in code
+    TrayApp.cs          NotifyIcon, menu, status dialog, loads embedded icons
+  assets/               insomnia.ico, insomnia-paused.ico, icon-preview.png, drafts/
+  tools/                Build-Icons.ps1, Draw-IconDrafts.ps1
     AwakeEngine.cs      Layer 1 + Layer 2 timer logic
     NativeMethods.cs    P/Invoke declarations
     Settings.cs         JSON load/save

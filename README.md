@@ -35,3 +35,5 @@ dotnet publish src/Insomnia -c Release -r win-x64 --self-contained true -p:Publi
 ```
 
 Requires the .NET 8 SDK.
+
+Icons: edit and run `tools/Build-Icons.ps1` to regenerate `assets/insomnia.ico` (open eye, active and exe icon) and `assets/insomnia-paused.ico` (closed eye), then rebuild. Both are embedded in the exe.

@@ -93,14 +93,25 @@ internal sealed class Settings
         }
     }
 
-    /// <summary>Makes the HKCU Run value match StartWithWindows and the current exe path.</summary>
-    public void SyncAutostart()
+    /// <summary>
+    /// Makes the HKCU Run value match StartWithWindows and the current exe path.
+    /// At startup (adoptExisting) an existing Run value turns the setting on instead of being deleted,
+    /// so an entry the user added by hand is kept.
+    /// </summary>
+    public void SyncAutostart(bool adoptExisting = false)
     {
         try
         {
             string? exe = Environment.ProcessPath;
             using RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKeyPath, true);
             string? current = key.GetValue(RunValueName) as string;
+
+            if (adoptExisting && current != null && !StartWithWindows)
+            {
+                StartWithWindows = true;
+                Save();
+                Log.Info($"Autostart entry found ({current}); Start with Windows turned on");
+            }
 
             if (StartWithWindows && !string.IsNullOrEmpty(exe))
             {
