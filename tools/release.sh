@@ -69,8 +69,13 @@ fi
 "$GT" release create "$TAG" -R "$REPO" --title "Insomnia ${VER}" -F "$NOTES" --verify-tag \
   --asset "$OUT/Insomnia.exe" --asset "$OUT/SHA256SUMS"
 # GitHub release
-gh release create "$TAG" -R "$REPO" --title "Insomnia ${VER}" --notes-file "$NOTES" --verify-tag \
-  "$OUT/Insomnia.exe" "$OUT/SHA256SUMS"
+# GitHub can lag a few seconds after the ref API shows the tag, so retry
+for i in 1 2 3 4 5 6; do
+  if gh release create "$TAG" -R "$REPO" --title "Insomnia ${VER}" --notes-file "$NOTES" --verify-tag \
+       "$OUT/Insomnia.exe" "$OUT/SHA256SUMS"; then break; fi
+  [ "$i" = 6 ] && { echo "GitHub release failed" >&2; exit 1; }
+  sleep 10
+done
 
 echo "Forgejo: ${FORGEJO_HOST}/${REPO}/releases/tag/${TAG}"
 echo "GitHub:  https://github.com/${REPO}/releases/tag/${TAG}"
